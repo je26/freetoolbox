@@ -1,0 +1,21 @@
+const icons={
+box:'M3 9h18v11H3z M8 9V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3 M3 13h18m-11 1h4',
+invoice:'M6 3h8l4 4v14H6z M14 3v5h4 M9 11h6m-6 4h6m-6 3h4',
+image:'M3 4h18v16H3z M6 16l4-4 3 3 3-4 3 5 M8 8h.1',
+json:'M9 3H8c-2 0-2 2-2 4v2c0 2-2 3-3 3 1 0 3 1 3 3v2c0 2 0 4 2 4h1m6-18h1c2 0 2 2 2 4v2c0 2 2 3 3 3-1 0-3 1-3 3v2c0 2 0 4-2 4h-1',
+qr:'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h2v2h-2z M21 13v4m-8 4h4m3 3v-3m-7-8h1',
+profit:'M4 19h16 M6 16v-4m5 4V9m5 7V5 M4 9l5-4 4 1 5-4',
+sub:'M3 5h18v14H3z M9 10H6v4h3m9-4h-3v4h3',
+pdf:'M4 6h11v15H4z M8 3h11v15h-2 M7 14h5m-5 3h5m-5-7h3',
+lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 15v2',
+search:'M21 21l-5-5m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z',
+sun:'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm0-16v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5',
+moon:'M20 14a8.5 8.5 0 0 1-10-10A8.5 8.5 0 1 0 20 14z',
+shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z M9 12l2 2 4-4',
+bolt:'M13 2 4 14h7l-1 8 10-12h-7z',
+check:'m5 12 5 5 9-10',
+chevron:'m9 6 6 6-6 6',
+back:'m15 6-6 6 6 6',
+spark:'M12 2v6m0 8v6M2 12h6m8 0h6',
+}
+export function Icon({name,size=20,...props}) {return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={icons[name]||icons.box}/></svg>}
