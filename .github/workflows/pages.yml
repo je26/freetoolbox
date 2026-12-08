@@ -1,0 +1,69 @@
+name: Deploy FreeToolBox
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: freetoolbox-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore staged source once
+        id: restore
+        if: hashFiles('freetoolbox-source.json') != '' && hashFiles('package.json') == ''
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path, PurePosixPath
+          data = Path('freetoolbox-source.json').read_bytes()
+          assert hashlib.sha256(data).hexdigest() == 'eea3bf20b45a99d48b4366ccba069e98bac288ff7c95c7bb7d6ca84cfeec3be1'
+          allowed = {'package.json', 'package-lock.json', 'next.config.mjs', 'postcss.config.mjs', 'playwright.config.mjs', '.gitignore', 'README.md'}
+          for name, contents in json.loads(data).items():
+              p = PurePosixPath(name)
+              assert not p.is_absolute() and '..' not in p.parts and (name in allowed or p.parts[0] in ('app', 'tests'))
+              Path(name).parent.mkdir(parents=True, exist_ok=True)
+              Path(name).write_text(contents, encoding='utf-8')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Store the expanded source in this repository
+        if: steps.restore.outcome == 'success'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- app tests README.md .gitignore package.json package-lock.json next.config.mjs postcss.config.mjs playwright.config.mjs
+          git rm -- freetoolbox-source.json
+          git commit -m 'Save tested FreeToolBox source and remove staging manifest'
+          git push origin HEAD:main
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+  deploy:
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
